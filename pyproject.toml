@@ -1,0 +1,18 @@
+[project]
+name = "enquete-locative"
+version = "1.0.0"
+description = "Application web d'enquête locative"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi[standard]>=0.115,<1",
+  "SQLAlchemy>=2.0,<3",
+  "psycopg[binary]>=3.2,<4",
+  "PyJWT>=2.9,<3",
+  "pydantic>=2.8,<3",
+  "alembic>=1.13,<2",
+  "argon2-cffi>=23.1,<26",
+  "python-dotenv>=1.0,<2",
+]
+
+[tool.fastapi]
+entrypoint = "backend.app.main:app"
