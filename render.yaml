@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: enquete-locative-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: enquete-locative-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_BOOTSTRAP_TOKEN
+        generateValue: true
+      - key: TOKEN_DAYS
+        value: "30"
+
+databases:
+  - name: enquete-locative-db
+    plan: free
+    region: frankfurt
+    databaseName: enquete_locative
+    user: enquete_locative
