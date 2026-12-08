@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "enquete-locative"
 version = "1.0.0"
@@ -14,8 +18,10 @@ dependencies = [
   "python-dotenv>=1.0,<2",
 ]
 
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*"]
+namespaces = true
+
 [tool.fastapi]
 entrypoint = "backend.app.main:app"
-
-[tool.uv]
-package = false
