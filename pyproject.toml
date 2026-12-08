@@ -16,3 +16,6 @@ dependencies = [
 
 [tool.fastapi]
 entrypoint = "backend.app.main:app"
+
+[tool.uv]
+package = false
