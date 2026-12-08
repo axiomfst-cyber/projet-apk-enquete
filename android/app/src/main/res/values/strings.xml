@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Enquête locative</string>
+    <string name="title_activity_main">Enquête locative</string>
+    <string name="package_name">com.etudelocative.enquete</string>
+    <string name="custom_url_scheme">com.etudelocative.enquete</string>
+</resources>

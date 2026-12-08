@@ -1,47 +1,64 @@
 # Enquête locative – Libreville & Akanda
 
-Application de collecte d'enquêtes locatives. Le dépôt contient actuellement le backend FastAPI et son Blueprint Render. L'archive complète du projet Android/Capacitor modifié est fournie séparément dans cette conversation.
+Plateforme de collecte d'enquêtes locatives, avec application de terrain web/Android hors connexion, API FastAPI et tableau de bord coordinateur. Le questionnaire et ses règles conditionnelles proviennent de l'application d'origine et sont conservés.
 
-## Déploiement Render
+## État du projet
 
-1. Dans Render, choisir **New → Blueprint**.
-2. Connecter GitHub puis sélectionner `axiomfst-cyber/projet-apk-enquete`.
-3. Render lit le fichier `render.yaml` et propose l'API `enquete-locative-api` ainsi que PostgreSQL `enquete-locative-db`.
-4. Vérifier les ressources et lancer la création. Render génère automatiquement `JWT_SECRET` et `ADMIN_BOOTSTRAP_TOKEN`.
-5. Après déploiement, vérifier `https://VOTRE-API.onrender.com/health` puis consulter `https://VOTRE-API.onrender.com/docs`.
+- Le navigateur et l'application Android affichent le questionnaire existant; les fiches continuent d'être enregistrées localement dans `localStorage` et recopiées dans IndexedDB, qui peut les restaurer si le stockage historique manque.
+- La connexion initiale demande Internet. Une session JWT est conservée sur l'appareil afin de pouvoir continuer la collecte hors connexion; à son expiration, il faut se reconnecter avant de synchroniser.
+- À la création ou à la modification d'une fiche, la synchronisation tente de l'envoyer à l'API. Elle reprend au retour du réseau. Le serveur déduplique par UUID local et refuse une modification fondée sur une ancienne version. En cas de conflit, la copie locale reste conservée et son envoi s'arrête jusqu'à résolution; elle n'écrase pas la copie serveur.
+- Le compte coordinateur ouvre le tableau de bord à `/coordinateur.html`. Il peut filtrer, consulter les détails et les coordonnées, voir la répartition des points GPS, puis exporter CSV ou JSON.
+- Aucun mot de passe n'est préinstallé. Les onze comptes (E1 à E10 et Coordinateur) sont configurés avec des secrets individuels hors du dépôt.
 
-### Important : offre gratuite
+## Architecture
 
-Le Blueprint est réglé sur les offres gratuites pour permettre un essai. Ne pas y stocker de vraies données d'enquête : les services web gratuits s'endorment après 15 minutes d'inactivité et les bases PostgreSQL gratuites expirent après 30 jours ; passé le délai de grâce, Render supprime la base et ses données. Avant le terrain, il faut passer PostgreSQL à un plan durable et prévoir des sauvegardes. Voir https://render.com/docs/free.
-
-## Comptes des enquêteurs
-
-Aucun mot de passe n'est préinstallé. Le coordinateur crée un compte par code E1 à E10 depuis l'API protégée par la clé `ADMIN_BOOTSTRAP_TOKEN`, disponible dans l'environnement du service Render.
-
-Exemple PowerShell (à répéter pour chaque enquêteur, avec un mot de passe différent de 12 caractères minimum) :
-
-```powershell
-$API = "https://VOTRE-API.onrender.com"
-$ADMIN = "VOTRE_ADMIN_BOOTSTRAP_TOKEN"
-$PASSWORD = Read-Host "Mot de passe E1" -AsSecureString
-$PLAIN = [System.Net.NetworkCredential]::new("", $PASSWORD).Password
-$BODY = @{ code = "E1"; password = $PLAIN; active = $true } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri "$API/api/admin/enumerators" -Headers @{ "X-Admin-Key" = $ADMIN } -ContentType "application/json" -Body $BODY
+```text
+backend/app/main.py        API FastAPI, authentification et droits
+backend/migrations/        migrations Alembic
+backend/tests/             tests automatisés de l'API
+www/index.html             questionnaire enquêteur (source Capacitor)
+www/coordinateur.html      tableau de bord coordinateur
+www/web-runtime.js         connexion, IndexedDB et synchronisation
+android/                   projet Capacitor Android d'origine
+render.yaml                API Python et PostgreSQL Render
 ```
 
-Ne jamais placer la clé ou les mots de passe dans GitHub, dans un fichier partagé ou dans le code.
+FastAPI sert le frontend et l'API sur le même domaine. PostgreSQL stocke les comptes, profils enquêteurs et fiches. Le champ des réponses conserve toutes les clés du questionnaire; les métadonnées, l'état, les dates et le GPS sont également indexés dans des colonnes distinctes.
 
-## API disponible
+## Lancer en local
 
-- `POST /api/auth/login` : authentification d'un enquêteur.
-- `POST /api/sync` : envoi idempotent d'une fiche terminée ou d'un refus, avec jeton Bearer.
-- `GET /api/admin/surveys` : export JSON centralisé, protégé par `X-Admin-Key`.
-- `GET /api/admin/stats` : statistiques agrégées, protégées.
-- `GET /api/admin/enumerators` : comptes existants, sans mots de passe.
-- `GET /health` : contrôle de disponibilité.
+Prérequis : Python 3.12+, Node.js 22+ (compilation Android uniquement), Java/Android SDK pour l'APK, et PostgreSQL pour un environnement proche de Render.
 
-Les brouillons restent sur le téléphone ; les fiches synchronisées sont stockées dans PostgreSQL. Le projet mobile conserve l'export JSON local pour les périodes sans réseau.
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
 
-## Confidentialité
+Dans `backend/.env`, renseigner une URL PostgreSQL locale et deux secrets distincts générés aléatoirement (au moins 32 caractères) dans `JWT_SECRET` et `ADMIN_BOOTSTRAP_TOKEN`. Puis :
 
-Les fiches peuvent contenir les réponses et coordonnées GPS collectées. Limiter strictement l'accès à la clé administrateur. Le questionnaire reste anonyme : ne demander aucun nom, téléphone ou adresse exacte aux répondants.
+```powershell
+alembic -c alembic.ini upgrade head
+uvicorn app.main:app --reload --env-file .env
+```
+
+Ouvrir `http://127.0.0.1:8000/`. En développement, la documentation OpenAPI est à `/docs`. En production, `/docs` et `/redoc` sont désactivés.
+
+## Initialiser les comptes
+
+Créez d'abord le compte `COORDINATEUR`, puis E1 à E10. Chaque mot de passe doit être propre à son compte et comporter au moins 12 caractères. L'API ne contient aucun mot de passe par défaut. Le jeton d'initialisation est fourni dans l'environnement du service Render sous `ADMIN_BOOTSTRAP_TOKEN`.
+
+Exemple PowerShell :
+
+```powershell
+$API = "https://VOTRE-SERVICE.onrender.com"
+$ADMIN = Read-Host "Clé ADMIN_BOOTSTRAP_TOKEN" -AsSecureString
+$ADMIN_TEXT = [System.Net.NetworkCredential]::new("", $ADMIN).Password
+function New-EnqueteAccount($Code) {
+  $SecurePassword = Read-Host "Mot de passe individuel pour $Code" -AsSecureString
+  $PlainPassword = [System.Net.NetworkCredential]::new("", $SecurePassword).Password
+  $Body = @{ code = $Code; password = $PlainPassword; active = $true } | ConvertTo-Json
+  Invoke-RestMethod -Method Post -Uri "$API/api/admin/accounts" `
+    -Headers @{ "X-Admin-Key" = $ADMIN_TEXT } -

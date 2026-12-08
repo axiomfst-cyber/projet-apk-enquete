@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enquête locative – Libreville & Akanda</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b7a4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+ --bg:#f4f6f3;--card:#fff;--ink:#1b2a22;--muted:#5b6b62;--line:#dbe3dd;
+ --accent:#0b7a4b;--accent-ink:#fff;--accent-soft:#e3f3ea;--blue:#0e5f8f;
+ --warn:#a4380f;--warn-soft:#fdeee6;--ok:#0b7a4b;
+ color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+ :root{--bg:#0f1713;--card:#17221c;--ink:#e8f0ea;--muted:#9db0a4;--line:#2a3a31;
+  --accent:#3fc489;--accent-ink:#06210f;--accent-soft:#1c3a2b;--blue:#6bb7e6;--warn:#ff9a70;--warn-soft:#3a2018;--ok:#3fc489}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0b7a4b,#0e5f8f);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .brand{font-weight:700;line-height:1.2}
+.top .brand small{display:block;font-weight:400;opacity:.85;font-size:.78rem}
+.top .right{display:flex;align-items:center;gap:10px}
+.net{font-size:.75rem;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.net.off{background:#ffb703;color:#3a2a00;font-weight:700}
+.icon{background:rgba(255,255,255,.2);border:0;color:#fff;width:38px;height:38px;border-radius:10px;font-size:1.1rem;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.1rem}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.block{display:flex;width:100%}
+.btn.sec{background:var(--accent-soft);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--warn-soft);color:var(--warn)}
+.btn.big{padding:18px;font-size:1.1rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:1.4rem;line-height:1.1}
+.stat span{font-size:.72rem;color:var(--muted)}
+.banner{background:#fff4d6;color:#5b4300;border:1px solid #f1d27a;border-radius:12px;padding:10px 12px;font-size:.9rem;margin:10px 0}
+@media (prefers-color-scheme:dark){.banner{background:#3a3010;color:#ffe08a;border-color:#6b5a1c}}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer}
+.item:hover{border-color:var(--accent)}
+.item .l1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.item .l2{font-size:.88rem;color:var(--muted);margin-top:2px}
+.badge{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--ink)}
+.badge.terminee{background:var(--accent-soft);color:var(--ok)}
+.badge.refus{background:var(--warn-soft);color:var(--warn)}
+.badge.brouillon{background:#fff4d6;color:#7a5a00}
+details{background:var(--card);border:

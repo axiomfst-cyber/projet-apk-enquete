@@ -1,0 +1,32 @@
+{
+  "name": "enquete-locative",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enqu\u00eate march\u00e9 locatif \u2013 Libreville & Akanda (application Android hors connexion)",
+  "scripts": {
+    "sync": "npm run configure:android-api && npx cap sync android",
+    "configure:android-api": "node scripts/configure-android-api.js",
+    "sync:android": "npm run sync",
+    "open": "cap open android",
+    "icons": "capacitor-assets generate --android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/geolocation": "^7.1.8",
+    "@capacitor/share": "^7.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7.6.11"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "minimatch": "^11.0.10",
+    "tar": "^8.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

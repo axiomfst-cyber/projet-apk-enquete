@@ -1,0 +1,7 @@
+{
+  "appId": "com.etudelocative.enquete",
+  "appName": "Enquête locative",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

@@ -1,0 +1,1 @@
+Les schémas versionnés sont appliqués au démarrage du déploiement par `alembic upgrade head`.

@@ -11,3 +11,7 @@ node_modules/
 android/local.properties
 android/.gradle/
 android/app/build/
+www/api-config.local.js
+backend/.venv/
+backend/.pytest_cache/
+backend/pytest-cache-files*/

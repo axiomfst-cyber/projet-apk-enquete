@@ -1,12 +1,12 @@
 services:
   - type: web
-    name: enquete-locative-api
+    name: enquete-locative
     runtime: python
-    plan: free
+    plan: 0.5c-512mb
     region: frankfurt
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r requirements.txt && alembic -c alembic.ini upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
     healthCheckPath: /health
     autoDeployTrigger: commit
     envVars:
@@ -20,10 +20,14 @@ services:
         generateValue: true
       - key: TOKEN_DAYS
         value: "30"
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        value: https://localhost,capacitor://localhost
 
 databases:
   - name: enquete-locative-db
-    plan: free
+    plan: basic-256mb
     region: frankfurt
     databaseName: enquete_locative
     user: enquete_locative
