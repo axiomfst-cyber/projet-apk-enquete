@@ -1,17 +1,1000 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
- <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
- <meta name="theme-color" content="#0b7a4b"><title>Espace coordinateur — Enquête locative</title>
- <style>
- :root{font:16px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:#193128;background:#f2f6f3;--green:#087a4d;--line:#d9e3dc;--muted:#607269;--card:white}
- *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 13px;background:var(--green);color:white;font-weight:650}button.secondary{background:#e7efe9;color:#193128}button:disabled{opacity:.6;cursor:wait}
- header{background:linear-gradient(120deg,#087a4d,#125d79);color:white;padding:14px max(16px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:2}header h1{font-size:1.1rem;margin:0}header small{display:block;opacity:.82;font-weight:400}.head-actions{display:flex;gap:8px;align-items:center}
- main{max-width:1200px;margin:24px auto;padding:0 16px 50px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 5px 20px #1026190a}.login{max-width:440px;margin:10vh auto}.login h2{margin-top:0}label{display:block;font-weight:650;margin:12px 0 5px}input,select{padding:10px;border:1px solid #cbd9d0;border-radius:8px;background:white;color:#193128;max-width:100%}.login input{width:100%}#error{color:#9b321a;min-height:1.4em;margin:8px 0}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:10px}.stat{background:#edf5ef;border-radius:11px;padding:12px}.stat b{display:block;font-size:1.55rem}.filters{display:flex;flex-wrap:wrap;gap:9px;align-items:end}.filters label{margin:0}.filters input,.filters select{display:block;margin-top:4px}.actions{display:flex;gap:8px;flex-wrap:wrap}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:top}th{color:#486052;background:#f6f9f6;position:sticky;top:0}.pill{display:inline-block;background:#e6f3ea;color:#075b3b;border-radius:99px;padding:2px 8px;font-size:.8rem}.pill.draft{background:#fff2ce;color:#715200}.map{height:260px;background:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px),#e8f1eb;background-size:32px 32px;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden}.map svg{width:100%;height:100%}.map text{font:12px system-ui;fill:#344a3d}.map circle{fill:#087a4d;stroke:#fff;stroke-width:2}.map-note{font-size:.85rem;color:var(--muted)}dialog{width:min(760px,calc(100% - 24px));max-height:85vh;border:1px solid var(--line);border-radius:14px;padding:18px}dialog::backdrop{background:#10201888}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.detail{background:#f5f8f5;padding:9px;border-radius:8px;overflow-wrap:anywhere}.detail b{display:block;font-size:.8rem;color:#4c6256}.sr{position:absolute;left:-9999px}
- @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(100px,1fr))}.filters label{width:calc(50% - 6px)}.filters input,.filters select{width:100%}header{padding:12px 14px}main{margin:14px auto;padding:0 10px 30px}.head-actions button{padding:8px;font-size:.82rem}.detail-grid{grid-template-columns:1fr}}
- </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centralisation des fiches – Enquête locative</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b7a4b">
+<style>
+:root{
+ --bg:#f4f6f3;--card:#fff;--ink:#1b2a22;--muted:#5b6b62;--line:#dbe3dd;
+ --accent:#0b7a4b;--accent-ink:#fff;--accent-soft:#e3f3ea;--blue:#0e5f8f;
+ --warn:#a4380f;--warn-soft:#fdeee6;--ok:#0b7a4b;
+ color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+ :root{--bg:#0f1713;--card:#17221c;--ink:#e8f0ea;--muted:#9db0a4;--line:#2a3a31;
+  --accent:#3fc489;--accent-ink:#06210f;--accent-soft:#1c3a2b;--blue:#6bb7e6;--warn:#ff9a70;--warn-soft:#3a2018;--ok:#3fc489}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0b7a4b,#0e5f8f);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .brand{font-weight:700;line-height:1.2}
+.top .brand small{display:block;font-weight:400;opacity:.85;font-size:.78rem}
+.top .right{display:flex;align-items:center;gap:10px}
+.net{font-size:.75rem;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.net.off{background:#ffb703;color:#3a2a00;font-weight:700}
+.icon{background:rgba(255,255,255,.2);border:0;color:#fff;width:38px;height:38px;border-radius:10px;font-size:1.1rem;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.1rem}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.block{display:flex;width:100%}
+.btn.sec{background:var(--accent-soft);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--warn-soft);color:var(--warn)}
+.btn.big{padding:18px;font-size:1.1rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:1.4rem;line-height:1.1}
+.stat span{font-size:.72rem;color:var(--muted)}
+.banner{background:#fff4d6;color:#5b4300;border:1px solid #f1d27a;border-radius:12px;padding:10px 12px;font-size:.9rem;margin:10px 0}
+@media (prefers-color-scheme:dark){.banner{background:#3a3010;color:#ffe08a;border-color:#6b5a1c}}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer}
+.item:hover{border-color:var(--accent)}
+.item .l1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.item .l2{font-size:.88rem;color:var(--muted);margin-top:2px}
+.badge{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--ink)}
+.badge.terminee{background:var(--accent-soft);color:var(--ok)}
+.badge.refus{background:var(--warn-soft);color:var(--warn)}
+.badge.brouillon{background:#fff4d6;color:#7a5a00}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+details summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 0;padding-left:20px}
+details li{margin:4px 0}
+.progress{position:sticky;top:58px;z-index:10;background:var(--bg);padding:8px 0 6px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.plabel{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:right}
+.sec-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.sec-card>header{display:flex;gap:12px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sec-card>header h2{margin:0;font-size:1.05rem;line-height:1.3}
+.sec-card>header p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.letter{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+.q{padding:14px 0;border-bottom:1px dashed var(--line);scroll-margin-top:130px}
+.q:last-of-type{border-bottom:0}
+.q.invalid{background:var(--warn-soft);border-radius:10px;padding:14px 10px}
+.q h3{margin:0 0 8px;font-size:1rem;line-height:1.4;display:flex;gap:10px;font-weight:600}
+.num{flex:none;min-width:28px;height:24px;padding:0 6px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:.8rem;display:inline-grid;place-items:center;margin-top:1px}
+.req{color:var(--warn);font-style:normal}
+.hint{margin:0 0 10px;color:var(--muted);font-size:.86rem}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:.95rem;transition:.15s}
+.opt:hover span{border-color:var(--accent)}
+.opt input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.opt input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.opts.mt{margin-top:10px}
+.txt{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.txt:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.amount{display:flex;align-items:center;gap:10px;max-width:380px}
+.unit{white-space:nowrap;color:var(--muted);font-weight:600;font-size:.9rem}
+.clear{margin-top:8px;background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;padding:2px 0}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:.92rem}
+.note.stop{background:var(--warn-soft)}
+.fiche-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.fiche-top h1{margin:0;font-size:1.25rem}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.stickybar>*{max-width:360px;flex:1}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2a22;color:#fff;padding:11px 18px;border-radius:12px;z-index:100;font-size:.92rem;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+dialog{border:0;border-radius:18px;padding:20px;max-width:440px;width:92vw;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label.f{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+select.txt{appearance:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.scroll{overflow-x:auto}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;background:var(--bg)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.chk{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:.92rem}
+
+.locked .opt,.locked .opt input{cursor:default}
+.locked .opt:hover span{border-color:var(--line)}
+.locked .opt input:checked:hover+span{border-color:var(--accent)}
+.locked .clear{display:none}
+.locked .txt{opacity:1;-webkit-text-fillcolor:var(--ink)}
+.locked .txt:disabled{color:var(--ink);opacity:.9}
+
+.amtp{display:flex;flex-direction:column;gap:8px}
+.amt-val{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;min-height:44px}
+.amt-show{font-weight:700;font-size:1.05rem}
+.amt-show.muted{font-weight:400;font-size:.92rem}
+.aclear{background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer}
+.bands{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.band{padding:9px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.band.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:10px;background:var(--bg);border-radius:12px}
+.chip{padding:10px 2px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+details.amt-other{border:0;background:none;padding:0;margin:0}
+details.amt-other summary{font-weight:400;font-size:.85rem;color:var(--muted);cursor:pointer}
+details.amt-other .amount{margin-top:8px}
+.locked .bands,.locked .chips,.locked .amt-other,.locked .aclear{display:none}
+
+.h2s{font-size:1.05rem;margin:18px 2px 8px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 2px 6px;color:var(--muted);text-decoration:none;font-size:.66rem;line-height:1.15;text-align:center;min-height:58px}
+.tabbar a i{font-style:normal;font-size:1.3rem;line-height:1.1}
+.tabbar a.on{color:var(--accent);font-weight:700}
+.tabbar a.on i{transform:translateY(-1px)}
+.gpscard{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 12px}
+.gpscard .btn{padding:10px 14px;white-space:nowrap}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+.fchip{flex:none;padding:8px 13px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.fchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.banner a{color:inherit;font-weight:700}
+
+</style>
 </head>
 <body>
-<header><div><h1>Enquête locative</h1><small>Espace coordinateur • Libreville &amp; Akanda</small></div><div class="head-actions"><span id="who"></span><button class="secondary" id="passwordBtn">Mot de passe</button><button class="secondary" id="logout">Déconnexion</button></div></header>
-<main>
- <section id="login" class="card login"><h2>Connexion coordinateur</h2><p class="muted">Accès protégé aux fiches et aux statistiques de collec
+<div class="top">
+ <div class="brand">Centralisation<small>Enquête locative – Libreville &amp; Akanda</small></div>
+ 
+</div>
+
+<main class="wrap" style="max-width:980px">
+
+ <div class="card">
+  <h2>1. Importer les fichiers des enquêteurs</h2>
+  <p class="muted small">Sélectionnez les fichiers <b>fiches_E1_….json</b>, <b>fiches_E2_….json</b>… reçus (plusieurs à la fois). Vous pouvez réimporter un même fichier plus tard : les doublons sont ignorés et les fiches modifiées sont mises à jour. Les données restent sur cet appareil.</p>
+  <div class="drop" id="drop">📂 Glissez les fichiers ici ou touchez pour choisir<input type="file" id="file" multiple hidden></div>
+  <div id="importMsg" class="note" hidden></div>
+ </div>
+
+ <div class="card" id="c-summary" hidden>
+  <h2>2. Vue d’ensemble</h2>
+  <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+   <div class="stat"><b id="t-all">0</b><span>Fiches uniques</span></div>
+   <div class="stat"><b id="t-ok">0</b><span>Terminées</span></div>
+   <div class="stat"><b id="t-ref">0</b><span>Refus</span></div>
+   <div class="stat"><b id="t-dr">0</b><span>Brouillons</span></div>
+  </div>
+  <div id="warns"></div>
+  <h3 style="margin:14px 0 6px;font-size:.95rem">Par enquêteur</h3>
+  <div class="scroll"><table id="tbl-enq"></table></div>
+  <h3 style="margin:14px 0 6px;font-size:.95rem">Fichiers importés</h3>
+  <div class="scroll"><table id="tbl-files"></table></div>
+ </div>
+
+ <div class="card" id="c-stats" hidden>
+  <h2>3. Aperçu rapide (fiches terminées)</h2>
+  <div class="scroll"><table id="tbl-rent"></table></div>
+  <p class="muted small" style="margin-bottom:0">Loyers : locataires et colocataires (pour un colocataire, il s’agit de sa part du loyer), montants renseignés et supérieurs à 0. Les analyses détaillées se font sur le fichier CSV exporté.</p>
+ </div>
+
+ <div class="card" id="c-export" hidden>
+  <h2>4. Exporter pour l’analyse</h2>
+  <p style="margin:6px 0 10px">
+   <label class="chk"><input type="checkbox" id="f-ok" checked> Terminées</label>
+   <label class="chk"><input type="checkbox" id="f-ref" checked> Refus</label>
+   <label class="chk"><input type="checkbox" id="f-dr"> Brouillons</label>
+  </p>
+  <div class="row">
+   <button class="btn" id="btnCsv">⬇ CSV (Excel)</button>
+   <button class="btn sec" id="btnJson">⬇ JSON fusionné</button>
+  </div>
+  <p class="muted small">Le CSV s’ouvre directement dans Excel (séparateur « ; », accents conservés). Pour chaque question à réponses multiples, des colonnes 1/0 sont ajoutées en fin de tableau.</p>
+  <h3 style="margin:16px 0 6px;font-size:.95rem">Aperçu (200 premières lignes)</h3>
+  <div class="scroll"><table id="tbl-prev"></table></div>
+ </div>
+
+ <p style="text-align:center"><button class="btn danger" id="btnClear" hidden>Vider les données importées</button></p>
+</main>
+<div id="toast" hidden></div>
+
+<script>
+window.QUESTIONNAIRE={
+ "title": "Étude du marché locatif résidentiel – Libreville & Akanda",
+ "intro": "Bonjour. Nous réalisons une étude sur le marché locatif à Libreville et Akanda. Cette enquête est anonyme et prend environ 10 à 12 minutes. Vos réponses seront utilisées uniquement à des fins d’analyse. Vous êtes libre de ne pas répondre à une question. Acceptez-vous de participer ?",
+ "consignes": [
+  "Ne jamais demander le nom, le numéro de téléphone, l’adresse exacte ou une copie du contrat au répondant.",
+  "Lire les questions sans orienter les réponses. Ne pas suggérer une réponse qui n’a pas été donnée.",
+  "Pour les questions à réponses multiples, sélectionner toutes les réponses citées.",
+  "Utiliser « Ne sait pas » ou « Non concerné » lorsque nécessaire, sans forcer une réponse. Une question peut rester vide si la personne ne souhaite pas répondre.",
+  "Ne pas administrer le module H aux locataires ou colocataires actuellement en occupation.",
+  "Une fiche = une personne interrogée. Les réponses des locataires et celles des personnes en recherche sont automatiquement séparées.",
+  "Si une question est sans objet, appliquer le saut indiqué (l’application masque les questions non concernées) et poursuivre."
+ ],
+ "sections": [
+  {
+   "letter": "A",
+   "title": "Identification et filtrage",
+   "desc": null,
+   "show": [],
+   "questions": [
+    {
+     "id": "q1",
+     "num": "1",
+     "text": "Acceptez-vous de participer à cette enquête ?",
+     "kind": "r",
+     "opts": [
+      "Oui",
+      "Non"
+     ],
+     "hint": null,
+     "required": true,
+     "unit": null,
+     "short": "Consentement",
+     "show": []
+    }
+   ],
+   "notes": [
+    {
+     "show": [
+      "q1=Non"
+     ],
+     "cls": "stop",
+     "text": "Remercier la personne et arrêter. Appuyez sur « Terminer la fiche » pour enregistrer le refus."
+    }
+   ]
+  },
+  {
+   "letter": "A",
+   "title": "Situation du répondant",
+   "desc": null,
+   "show": [
+    "q1=Oui"
+   ],
+   "questions": [
+    {
+     "id": "q2",
+     "num": "2",
+     "text": "Dans quelle commune se situe le logement concerné (ou le logement recherché) ?",
+     "kind": "r",
+     "opts": [
+      "Libreville",
+      "Akanda"
+     ],
+     "hint": null,
+     "required": true,
+     "unit": null,
+     "short": "Commune",
+     "show": []
+    },
+    {
+     "id": "q3",
+     "num": "3",
+     "text": "Dans quel quartier ou secteur se situe-t-il ?",
+     "kind": "t",
+     "opts": [],
+     "hint": "Réponse libre (ex. : nom du quartier)",
+     "required": false,
+     "unit": null,
+     "short": "Quartier",
+     "show": []
+    },
+    {
+     "id": "q4",
+     "num": "4",
+     "text": "Quelle est votre situation actuelle par rapport au logement ?",
+     "kind": "r",
+     "opts": [
+      "Locataire actuellement",
+      "Colocataire actuellement",
+      "Hébergé / logé gratuitement",
+      "Propriétaire",
+      "À la recherche d’un logement"
+     ],
+     "hint": null,
+     "required": true,
+     "unit": null,
+     "short": "Situation",
+     "show": []
+    }
+   ],
+   "notes": [
+    {
+     "show": [
+      "q4=Hébergé / logé gratuitement|Propriétaire"
+     ],
+     "text": "Remercier et terminer, sauf si la personne déclare être en recherche active (dans ce cas, choisir « À la recherche d’un logement »). Appuyez ensuite sur « Terminer la fiche »."
+    },
+    {
+     "show": [
+      "q4=À la recherche d’un logement"
+     ],
+     "text": "Passer directement au module H (ci-dessous)."
+    },
+    {
+     "show": [
+      "q4=Locataire actuellement|Colocataire actuellement"
+     ],
+     "text": "Poursuivre avec les questions 5 à 37."
+    }
+   ]
+  },
+  {
+   "letter": "B",
+   "title": "Profil du logement occupé",
+   "desc": null,
+   "show": [
+    "q1=Oui",
+    "q4=Locataire actuellement|Colocataire actuellement"
+   ],
+   "questions": [
+    {
+     "id": "q5",
+     "num": "5",
+     "text": "Quel type de logement occupez-vous ?",
+     "kind": "r",
+     "opts": [
+      "Chambre",
+      "Studio",
+      "Appartement",
+      "Maison",
+      "Duplex / villa",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Type de logement",
+     "show": []
+    },
+    {
+     "id": "q6",
+     "num": "6",
+     "text": "Combien de pièces principales comprend le logement (hors cuisine et sanitaires) ?",
+     "kind": "r",
+     "opts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5 ou plus",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Nb pièces",
+     "show": []
+    },
+    {
+     "id": "q7",
+     "num": "7",
+     "text": "Comment qualifieriez-vous le standing de votre logement ?",
+     "kind": "r",
+     "opts": [
+      "Économique",
+      "Moyen",
+      "Supérieur",
+      "Haut standing",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Standing",
+     "show": []
+    },
+    {
+     "id": "q8",
+     "num": "8",
+     "text": "Quel est l’état général du logement ?",
+     "kind": "r",
+     "opts": [
+      "Très bon",
+      "Bon",
+      "Moyen",
+      "Mauvais",
+      "Très mauvais"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "État général",
+     "show": []
+    },
+    {
+     "id": "q9",
+     "num": "9",
+     "text": "Quels équipements ou commodités le logement comprend-il ?",
+     "kind": "c",
+     "opts": [
+      "Eau courante",
+      "Électricité",
+      "Climatisation",
+      "Chauffe-eau",
+      "Parking",
+      "Gardiennage / sécurité",
+      "Groupe électrogène",
+      "Accès internet",
+      "Aucun / autre"
+     ],
+     "hint": "Plusieurs réponses possibles",
+     "required": false,
+     "unit": null,
+     "short": "Équipements",
+     "show": []
+    }
+   ],
+   "notes": []
+  },
+  {
+   "letter": "C",
+   "title": "Loyer et conditions financières",
+   "desc": null,
+   "show": [
+    "q1=Oui",
+    "q4=Locataire actuellement|Colocataire actuellement"
+   ],
+   "questions": [
+    {
+     "id": "q10",
+     "num": "10",
+     "text": "Quel est le montant mensuel du loyer ?",
+     "kind": "n",
+     "opts": [],
+     "hint": "Si le paiement n’est pas mensuel, indiquez l’équivalent mensuel si vous le connaissez. Si vous êtes en colocation, indiquez la part du loyer que vous payez personnellement.",
+     "required": false,
+     "unit": "FCFA / mois",
+     "short": "Loyer mensuel FCFA",
+     "show": [],
+     "picker": true
+    },
+    {
+     "id": "q11",
+     "num": "11",
+     "text": "Le loyer comprend-il certaines charges ?",
+     "kind": "r",
+     "opts": [
+      "Oui, toutes",
+      "Oui, certaines",
+      "Non, aucune",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Charges incluses",
+     "show": []
+    },
+    {
+     "id": "q12",
+     "num": "12",
+     "text": "Quelles charges sont comprises dans le loyer ?",
+     "kind": "c",
+     "opts": [
+      "Eau",
+      "Électricité",
+      "Entretien / parties communes",
+      "Gardiennage",
+      "Internet",
+      "Autres",
+      "Aucune"
+     ],
+     "hint": "Plusieurs réponses possibles",
+     "required": false,
+     "unit": null,
+     "short": "Charges comprises",
+     "show": [
+      "q11=Oui, toutes|Oui, certaines"
+     ]
+    },
+    {
+     "id": "q13",
+     "num": "13",
+     "text": "À votre entrée dans le logement, quelles sommes vous ont été demandées en plus du premier loyer ?",
+     "kind": "c",
+     "opts": [
+      "Caution",
+      "Avance de loyer",
+      "Frais d’agence / commission",
+      "Frais de dossier",
+      "Autres frais",
+      "Aucune"
+     ],
+     "hint": "Plusieurs réponses possibles",
+     "required": false,
+     "unit": null,
+     "short": "Sommes demandées à l’entrée",
+     "show": []
+    },
+    {
+     "id": "q14",
+     "num": "14",
+     "text": "À combien s’élevait au total la somme demandée à l’entrée, hors premier loyer ?",
+     "kind": "n2",
+     "opts": [
+      "Ne sait plus",
+      "Aucune somme"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": "FCFA",
+     "short": "Total sommes entrée FCFA",
+     "show": [],
+     "picker": true
+    },
+    {
+     "id": "q15",
+     "num": "15",
+     "text": "La caution demandée correspondait à combien de mois de loyer ?",
+     "kind": "r",
+     "opts": [
+      "Aucune",
+      "1 mois",
+      "2 mois",
+      "3 mois",
+      "Plus de 3 mois",
+      "Ne sait plus"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Caution (mois)",
+     "show": []
+    },
+    {
+     "id": "q16",
+     "num": "16",
+     "text": "Avez-vous rencontré des difficultés pour réunir les sommes exigées à l’entrée ?",
+     "kind": "r",
+     "opts": [
+      "Oui, importantes",
+      "Oui, modérées",
+      "Non",
+      "Sans objet"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Difficultés sommes d’entrée",
+     "show": []
+    }
+   ],
+   "notes": []
+  },
+  {
+   "letter": "D",
+   "title": "Modalités de paiement",
+   "desc": null,
+   "show": [
+    "q1=Oui",
+    "q4=Locataire actuellement|Colocataire actuellement"
+   ],
+   "questions": [
+    {
+     "id": "q17",
+     "num": "17",
+     "text": "À quelle fréquence payez-vous votre loyer ?",
+     "kind": "r",
+     "opts": [
+      "Chaque mois",
+      "Tous les 3 mois",
+      "Tous les 6 mois",
+      "Une fois par an",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Fréquence paiement",
+     "show": []
+    },
+    {
+     "id": "q18",
+     "num": "18",
+     "text": "Quel moyen utilisez-vous habituellement pour payer le loyer ?",
+     "kind": "r",
+     "opts": [
+      "Espèces",
+      "Virement bancaire",
+      "Mobile money",
+      "Chèque",
+      "Versement sur compte",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Moyen de paiement",
+     "show": []
+    },
+    {
+     "id": "q19",
+     "num": "19",
+     "text": "Le bailleur exige-t-il un paiement anticipé de plusieurs mois ?",
+     "kind": "r",
+     "opts": [
+      "Oui, systématiquement",
+      "Oui, parfois",
+      "Non"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Paiement anticipé exigé",
+     "show": []
+    },
+    {
+     "id": "q20",
+     "num": "20",
+     "text": "Recevez-vous un justificatif après le paiement du loyer ?",
+     "kind": "r",
+     "opts": [
+      "Toujours",
+      "Souvent",
+      "Parfois",
+      "Jamais"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Justificatif de paiement",
+     "show": []
+    },
+    {
+     "id": "q21",
+     "num": "21",
+     "text": "Avez-vous déjà obtenu un délai ou un échelonnement pour payer la caution ou les sommes d’entrée ?",
+     "kind": "r",
+     "opts": [
+      "Oui",
+      "Non",
+      "Non concerné"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Délai/échelonnement entrée",
+     "show": []
+    }
+   ],
+   "notes": []
+  },
+  {
+   "letter": "E",
+   "title": "Formalisation de la relation locative",
+   "desc": null,
+   "show": [
+    "q1=Oui",
+    "q4=Locataire actuellement|Colocataire actuellement"
+   ],
+   "questions": [
+    {
+     "id": "q22",
+     "num": "22",
+     "text": "Avez-vous signé un contrat de bail écrit pour ce logement ?",
+     "kind": "r",
+     "opts": [
+      "Oui, signé par les deux parties",
+      "Oui, mais pas signé par les deux parties",
+      "Non, accord verbal",
+      "Autre / ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Bail écrit",
+     "show": []
+    },
+    {
+     "id": "q23",
+     "num": "23",
+     "text": "Avec qui avez-vous conclu la location ?",
+     "kind": "r",
+     "opts": [
+      "Directement avec le propriétaire",
+      "Avec une agence immobilière",
+      "Avec un mandataire / gestionnaire",
+      "Avec un intermédiaire",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Location conclue avec",
+     "show": []
+    },
+    {
+     "id": "q24",
+     "num": "24",
+     "text": "Une durée de location ou une échéance de bail a-t-elle été convenue ?",
+     "kind": "r",
+     "opts": [
+      "Oui, durée déterminée",
+      "Non, sans durée précise",
+      "Accord verbal",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Durée du bail",
+     "show": []
+    },
+    {
+     "id": "q25",
+     "num": "25",
+     "text": "Un état des lieux a-t-il été réalisé à votre entrée ?",
+     "kind": "r",
+     "opts": [
+      "Oui, écrit",
+      "Oui, oral / informel",
+      "Non",
+      "Ne sait plus"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "État des lieux",
+     "show": []
+    },
+    {
+     "id": "q26",
+     "num": "26",
+     "text": "Connaissez-vous les conditions de préavis ou de résiliation de votre location ?",
+     "kind": "r",
+     "opts": [
+      "Oui, elles sont écrites",
+      "Oui, elles ont été convenues verbalement",
+      "Non",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Préavis/résiliation",
+     "show": []
+    },
+    {
+     "id": "q27",
+     "num": "27",
+     "text": "Disposez-vous d’un document ou d’une preuve attestant les paiements effectués ?",
+     "kind": "r",
+     "opts": [
+      "Oui, quittances / reçus",
+      "Oui, relevés ou preuves de transfert",
+      "Plusieurs types de preuves",
+      "Non"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Preuves de paiement",
+     "show": []
+    }
+   ],
+   "notes": []
+  },
+  {
+   "letter": "F",
+   "title": "Négociations et arrangements",
+   "desc": null,
+   "show": [
+    "q1=Oui",
+    "q4=Locataire actuellement|Colocataire actuellement"
+   ],
+   "questions": [
+    {
+     "id": "q28",
+     "num": "28",
+     "text": "Le montant du loyer a-t-il été négocié avant votre entrée ?",
+     "kind": "r",
+     "opts": [
+      "Oui, à la baisse",
+      "Oui, à la hausse",
+      "Non",
+      "Ne sait plus"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Loyer négocié",
+     "show": []
+    },
+    {
+     "id": "q29",
+     "num": "29",
+     "text": "Avez-vous bénéficié d’une réduction en contrepartie d’un paiement anticipé ?",
+     "kind": "r",
+     "opts": [
+      "Oui",
+      "Non",
+      "Cette possibilité n’a pas été proposée"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Réduction paiement anticipé",
+     "show": []
+    },
+    {
+     "id": "q30",
+     "num": "30",
+     "text": "Un arrangement particulier a-t-il été conclu avec le bailleur ?",
+     "kind": "r",
+     "opts": [
+      "Oui",
+      "Non"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Arrangement particulier",
+     "show": []
+    },
+    {
+     "id": "q31",
+     "num": "31",
+     "text": "Quel type d’arrangement avez-vous obtenu ?",
+     "kind": "c",
+     "opts": [
+      "Échelonnement de la caution / avance",
+      "Délai de paiement",
+      "Réduction de loyer",
+      "Travaux réalisés par le locataire",
+      "Réparations prises en charge par le bailleur",
+      "Autre"
+     ],
+     "hint": "Plusieurs réponses possibles",
+     "required": false,
+     "unit": null,
+     "short": "Type d’arrangement",
+     "show": [
+      "q30=Oui"
+     ]
+    },
+    {
+     "id": "q32",
+     "num": "32",
+     "text": "Qui prend généralement en charge les réparations importantes du logement ?",
+     "kind": "r",
+     "opts": [
+      "Le bailleur",
+      "Le locataire",
+      "Les deux selon les cas",
+      "Cela dépend de l’accord",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Réparations importantes",
+     "show": []
+    }
+   ],
+   "notes": []
+  },
+  {
+   "letter": "G",
+   "title": "Expérience locative et perception du marché",
+   "desc": null,
+   "show": [
+    "q1=Oui",
+    "q4=Locataire actuellement|Colocataire actuellement"
+   ],
+   "questions": [
+    {
+     "id": "q33",
+     "num": "33",
+     "text": "Depuis combien de temps occupez-vous ce logement ?",
+     "kind": "r",
+     "opts": [
+      "Moins de 6 mois",
+      "6 à 12 mois",
+      "1 à 2 ans",
+      "3 à 5 ans",
+      "Plus de 5 ans"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Ancienneté dans le logement",
+     "show": []
+    },
+    {
+     "id": "q34",
+     "num": "34",
+     "text": "Comment avez-vous trouvé ce logement ?",
+     "kind": "r",
+     "opts": [
+      "Agence immobilière",
+      "Réseaux sociaux / annonce en ligne",
+      "Bouche-à-oreille / connaissance",
+      "Démarchage direct auprès du bailleur",
+      "Intermédiaire",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Comment logement trouvé",
+     "show": []
+    },
+    {
+     "id": "q35",
+     "num": "35",
+     "text": "Combien de temps avez-vous recherché avant de trouver ce logement ?",
+     "kind": "r",
+     "opts": [
+      "Moins d’une semaine",
+      "1 à 4 semaines",
+      "1 à 3 mois",
+      "Plus de 3 mois",
+      "Ne sait plus"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Durée de recherche avant location",
+     "show": []
+    },
+    {
+     "id": "q36",
+     "num": "36",
+     "text": "Selon vous, le niveau actuel des loyers dans votre secteur est-il :",
+     "kind": "r",
+     "opts": [
+      "Très élevé",
+      "Élevé",
+      "Abordable",
+      "Faible",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Perception niveau loyers",
+     "show": []
+    },
+    {
+     "id": "q37",
+     "num": "37",
+     "text": "Quelle est la principale difficulté rencontrée pour accéder à un logement locatif ?",
+     "kind": "r",
+     "opts": [
+      "Loyer trop élevé",
+      "Caution / avance trop importante",
+      "Exigences du bailleur",
+      "Manque de logements disponibles",
+      "Frais d’agence / intermédiaire",
+      "Qualité des logements",
+      "Aucune difficulté majeure",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Principale difficulté d’accès",
+     "show": []
+    }
+   ],
+   "notes": []
+  },
+  {
+   "letter": "H",
+   "title": "Module complémentaire – personnes à la recherche d’un logement",
+   "desc": "Ne pas intégrer ces réponses à celles des locataires.",
+   "show": [
+    "q1=Oui",
+    "q4=À la recherche d’un logement"
+   ],
+   "questions": [
+    {
+     "id": "h1",
+     "num": "H1",
