@@ -998,3 +998,258 @@ window.QUESTIONNAIRE={
     {
      "id": "h1",
      "num": "H1",
+     "text": "Dans quelle commune recherchez-vous principalement ?",
+     "kind": "r",
+     "opts": [
+      "Libreville",
+      "Akanda",
+      "Les deux"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Commune recherchée",
+     "show": []
+    },
+    {
+     "id": "h2",
+     "num": "H2",
+     "text": "Quel type de logement recherchez-vous ?",
+     "kind": "r",
+     "opts": [
+      "Chambre",
+      "Studio",
+      "Appartement",
+      "Maison",
+      "Duplex / villa",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Type recherché",
+     "show": []
+    },
+    {
+     "id": "h3",
+     "num": "H3",
+     "text": "Quel est votre budget mensuel maximal pour un loyer ?",
+     "kind": "n",
+     "opts": [],
+     "hint": "Choisissez un montant dans le tableau, ou saisissez un autre montant.",
+     "required": false,
+     "unit": "FCFA / mois",
+     "short": "Budget mensuel max FCFA",
+     "show": [],
+     "picker": true
+    },
+    {
+     "id": "h4",
+     "num": "H4",
+     "text": "Quelles sommes d’entrée seriez-vous en mesure de payer ?",
+     "kind": "r",
+     "opts": [
+      "Un mois de loyer",
+      "Deux mois de loyer",
+      "Trois mois de loyer",
+      "Plus de trois mois",
+      "Ne sait pas"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Sommes d’entrée possibles",
+     "show": []
+    },
+    {
+     "id": "h5",
+     "num": "H5",
+     "text": "Depuis combien de temps recherchez-vous un logement ?",
+     "kind": "r",
+     "opts": [
+      "Moins d’un mois",
+      "1 à 3 mois",
+      "3 à 6 mois",
+      "Plus de 6 mois"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Durée de recherche",
+     "show": []
+    },
+    {
+     "id": "h6",
+     "num": "H6",
+     "text": "Quelle est votre principale difficulté dans cette recherche ?",
+     "kind": "r",
+     "opts": [
+      "Loyers trop élevés",
+      "Caution / avance",
+      "Manque d’offres",
+      "Exigences des bailleurs",
+      "Frais d’agence",
+      "Autre"
+     ],
+     "hint": null,
+     "required": false,
+     "unit": null,
+     "short": "Principale difficulté (recherche)",
+     "show": []
+    }
+   ],
+   "notes": []
+  }
+ ]
+};
+window.AMOUNT_BANDS=[{"label": "50 – 150 k", "from": 50000, "to": 150000, "step": 10000}, {"label": "160 – 300 k", "from": 160000, "to": 300000, "step": 10000}, {"label": "325 – 500 k", "from": 325000, "to": 500000, "step": 25000}, {"label": "550 k – 1 M", "from": 550000, "to": 1000000, "step": 50000}, {"label": "1,1 – 2 M", "from": 1100000, "to": 2000000, "step": 100000}, {"label": "2,25 – 3,5 M", "from": 2250000, "to": 3500000, "step": 250000}];
+
+</script>
+<script>
+(function(){
+'use strict';
+var Q=window.QUESTIONNAIRE, $=function(s){return document.querySelector(s);};
+var allQs=[]; Q.sections.forEach(function(s){ s.questions.forEach(function(q){ allQs.push(q); }); });
+var ST={terminee:'Terminée',refus:'Refus',brouillon:'Brouillon'};
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function fmt(iso){ if(!iso) return ''; var d=new Date(iso),p=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+var tT; function toast(m){ var t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tT); tT=setTimeout(function(){t.hidden=true;},3200); }
+
+var store={fiches:{},log:[]};
+try{ var raw=localStorage.getItem('central_data'); if(raw) store=JSON.parse(raw); }catch(e){}
+function save(){ try{ localStorage.setItem('central_data',JSON.stringify(store)); }catch(e){ toast('⚠ Stockage local plein : exportez vos données.'); } }
+
+/* ---------- import ---------- */
+var drop=$('#drop'), input=$('#file');
+drop.onclick=function(){ input.click(); };
+['dragover','dragenter'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+drop.addEventListener('drop',function(e){ importFiles(e.dataTransfer.files); });
+input.onchange=function(){ importFiles(input.files); input.value=''; };
+
+async function importFiles(files){
+ var msgs=[];
+ for(var i=0;i<files.length;i++){
+  var file=files[i], added=0, updated=0, ignored=0, enq='?';
+  try{
+   var data=JSON.parse(await file.text());
+   var list=Array.isArray(data)?data:data.fiches;
+   if(!Array.isArray(list)) throw new Error('format');
+   if(data.enqueteur&&data.enqueteur.code) enq=data.enqueteur.code;
+   list.forEach(function(f){
+    if(!f||!f.uid||!f.answers) return;
+    if(enq==='?'&&f.enq) enq=f.enq;
+    var old=store.fiches[f.uid];
+    if(!old){ store.fiches[f.uid]=f; added++; }
+    else if((f.updatedAt||'')>(old.updatedAt||'')){ store.fiches[f.uid]=f; updated++; }
+    else ignored++;
+   });
+   store.log.push({name:file.name,enq:enq,n:list.length,added:added,updated:updated,ignored:ignored,at:new Date().toISOString()});
+   msgs.push('✓ '+file.name+' : '+added+' nouvelle(s), '+updated+' mise(s) à jour, '+ignored+' déjà présente(s)');
+  }catch(e){ msgs.push('✗ '+file.name+' : fichier non reconnu'); }
+ }
+ save(); var m=$('#importMsg'); m.hidden=false; m.innerHTML=msgs.map(esc).join('<br>'); render();
+}
+
+/* ---------- données ---------- */
+function allFiches(){ return Object.keys(store.fiches).map(function(k){return store.fiches[k];}); }
+function selected(){
+ var ok=$('#f-ok').checked, rf=$('#f-ref').checked, dr=$('#f-dr').checked;
+ return allFiches().filter(function(f){ return (f.status==='terminee'&&ok)||(f.status==='refus'&&rf)||(f.status==='brouillon'&&dr); })
+  .sort(function(a,b){ return (a.id||'').localeCompare(b.id||'',undefined,{numeric:true}); });
+}
+function med(a){ if(!a.length) return ''; a=a.slice().sort(function(x,y){return x-y;}); var m=Math.floor(a.length/2); return a.length%2?a[m]:Math.round((a[m-1]+a[m])/2); }
+function nf(n){ return n===''||n==null?'–':Number(n).toLocaleString('fr-FR'); }
+
+/* ---------- affichage ---------- */
+function render(){
+ var list=allFiches(), has=list.length>0;
+ ['#c-summary','#c-stats','#c-export'].forEach(function(s){ $(s).hidden=!has; });
+ $('#btnClear').hidden=!has;
+ if(!has) return;
+ var c={terminee:0,refus:0,brouillon:0}; list.forEach(function(f){ c[f.status]=(c[f.status]||0)+1; });
+ $('#t-all').textContent=list.length; $('#t-ok').textContent=c.terminee; $('#t-ref').textContent=c.refus; $('#t-dr').textContent=c.brouillon;
+
+ /* alertes */
+ var w=[], byId={}; list.forEach(function(f){ (byId[f.id]=byId[f.id]||[]).push(f); });
+ Object.keys(byId).forEach(function(id){ if(byId[id].length>1) w.push('⚠ Le numéro <b>'+esc(id)+'</b> est utilisé par '+byId[id].length+' fiches différentes (compteur réinitialisé ou même code utilisé sur 2 appareils ?).'); });
+ var weak=list.filter(function(f){return f.gps&&f.gps.acc>60;}).length; if(weak) w.push(weak+' fiche(s) avec une précision GPS faible (> 60 m) : positions à vérifier.');
+ var enqIds={}; list.forEach(function(f){ if(f.enq&&f.enqRef){ (enqIds[f.enq]=enqIds[f.enq]||{})[f.enqRef]=1; } });
+ Object.keys(enqIds).forEach(function(k){ if(Object.keys(enqIds[k]).length>1) w.push('⚠ Le code <b>'+esc(k)+'</b> est utilisé par '+Object.keys(enqIds[k]).length+' appareils différents (identifiants uniques distincts).'); });
+ var nogps=list.filter(function(f){return f.status==='terminee'&&!f.gps;}).length; if(nogps) w.push(nogps+' fiche(s) terminée(s) sans position GPS.');
+ if(c.brouillon) w.push(c.brouillon+' brouillon(s) : fiche(s) non terminée(s), exclues de l’export par défaut.');
+ $('#warns').innerHTML=w.map(function(x){return '<div class="banner">'+x+'</div>';}).join('');
+
+ /* par enquêteur */
+ var enq={}; list.forEach(function(f){ var k=f.enq||'?'; enq[k]=enq[k]||{terminee:0,refus:0,brouillon:0,loc:0,coloc:0,rech:0}; enq[k][f.status]++;
+   if(f.status==='terminee'){ if(f.segment==='Locataire') enq[k].loc++; if(f.segment==='Colocataire') enq[k].coloc++; if(f.segment==='En recherche') enq[k].rech++; } });
+ $('#tbl-enq').innerHTML='<tr><th>Enquêteur</th><th>Terminées</th><th>dont locataires</th><th>dont colocataires</th><th>dont en recherche</th><th>Refus</th><th>Brouillons</th></tr>'+
+  Object.keys(enq).sort(function(x,y){return x.localeCompare(y,undefined,{numeric:true});}).map(function(k){ var e=enq[k]; return '<tr><td><b>'+esc(k)+'</b></td><td>'+e.terminee+'</td><td>'+e.loc+'</td><td>'+e.coloc+'</td><td>'+e.rech+'</td><td>'+e.refus+'</td><td>'+e.brouillon+'</td></tr>'; }).join('');
+ $('#tbl-files').innerHTML='<tr><th>Fichier</th><th>Enq.</th><th>Fiches</th><th>Nouvelles</th><th>MàJ</th><th>Ignorées</th><th>Importé le</th></tr>'+
+  store.log.slice().reverse().map(function(l){ return '<tr><td>'+esc(l.name)+'</td><td>'+esc(l.enq)+'</td><td>'+l.n+'</td><td>'+l.added+'</td><td>'+l.updated+'</td><td>'+l.ignored+'</td><td>'+esc(fmt(l.at))+'</td></tr>'; }).join('');
+
+ /* loyers */
+ var g={}; list.filter(function(f){return f.status==='terminee'&&(f.segment==='Locataire'||f.segment==='Colocataire');}).forEach(function(f){
+  var k=(f.answers.q2||'(non précisé)')+' – '+f.segment; g[k]=g[k]||{n:0,v:[]}; g[k].n++;
+  var v=parseFloat(f.answers.q10); if(v>0) g[k].v.push(v); });
+ var keys=Object.keys(g).sort();
+ $('#tbl-rent').innerHTML='<tr><th>Commune – statut</th><th>Fiches</th><th>Loyers renseignés</th><th>Moyenne (FCFA)</th><th>Médiane (FCFA)</th><th>Min</th><th>Max</th></tr>'+
+  (keys.length?keys.map(function(k){ var v=g[k].v, s=v.reduce(function(a,b){return a+b;},0);
+   return '<tr><td><b>'+esc(k)+'</b></td><td>'+g[k].n+'</td><td>'+v.length+'</td><td>'+nf(v.length?Math.round(s/v.length):'')+'</td><td>'+nf(med(v))+'</td><td>'+nf(v.length?Math.min.apply(null,v):'')+'</td><td>'+nf(v.length?Math.max.apply(null,v):'')+'</td></tr>'; }).join('')
+   :'<tr><td colspan="7" class="muted">Pas encore de locataire ou colocataire terminé.</td></tr>');
+ renderPreview();
+}
+function renderPreview(){
+ var rows=selected().slice(0,200);
+ $('#tbl-prev').innerHTML='<tr><th>ID</th><th>Enq.</th><th>Statut</th><th>Segment</th><th>Commune</th><th>Quartier</th><th>Loyer</th><th>GPS</th><th>Fin</th></tr>'+
+  rows.map(function(f){ var a=f.answers||{}; return '<tr><td><b>'+esc(f.id)+'</b></td><td>'+esc(f.enq)+'</td><td><span class="badge '+f.status+'">'+ST[f.status]+'</span></td><td>'+esc(f.segment)+'</td><td>'+esc(a.q2||a.h1)+'</td><td>'+esc(a.q3)+'</td><td>'+nf(a.q10)+'</td><td>'+(f.gps?'<a href="https://www.google.com/maps?q='+f.gps.lat+','+f.gps.lng+'" target="_blank" rel="noopener">📍 ±'+f.gps.acc+' m</a>':'–')+'</td><td>'+esc(fmt(f.completedAt||f.updatedAt))+'</td></tr>'; }).join('');
+}
+['#f-ok','#f-ref','#f-dr'].forEach(function(s){ $(s).onchange=renderPreview; });
+
+/* ---------- exports ---------- */
+function cell(v){ v=String(v==null?'':v); if(/^[=+@]/.test(v)) v="'"+v; if(/[";\r\n]/.test(v)) v='"'+v.replace(/"/g,'""')+'"'; return v; }
+function buildCsv(rows){
+ var cols=[
+  {h:'ID fiche',g:function(f){return f.id;}},
+  {h:'Réf. unique fiche',g:function(f){return f.ref||'';}},
+  {h:'UID fiche',g:function(f){return f.uid||'';}},
+  {h:'Enquêteur',g:function(f){return f.enq;}},
+  {h:'Réf. unique enquêteur',g:function(f){return f.enqRef||'';}},
+  {h:'Date début',g:function(f){return fmt(f.createdAt);}},
+  {h:'Date fin',g:function(f){return fmt(f.completedAt);}},
+  {h:'Statut',g:function(f){return ST[f.status];}},
+  {h:'Segment',g:function(f){return f.segment;}},
+  {h:'Latitude',g:function(f){return f.gps?String(f.gps.lat).replace('.',','):'';}},
+  {h:'Longitude',g:function(f){return f.gps?String(f.gps.lng).replace('.',','):'';}},
+  {h:'Précision GPS (m)',g:function(f){return f.gps?f.gps.acc:'';}},
+  {h:'Heure GPS',g:function(f){return f.gps?fmt(f.gps.at):'';}},
+  {h:'Qualité GPS',g:function(f){return !f.gps?'':f.gps.acc<=15?'Très bonne':f.gps.acc<=30?'Bonne':f.gps.acc<=60?'Moyenne':'Faible (à vérifier)';}}
+ ];
+ allQs.forEach(function(q){
+  var L=q.id.toUpperCase()+' '+q.short;
+  if(q.kind==='c') cols.push({h:L,g:function(f){return (f.answers[q.id]||[]).join(' | ');}});
+  else cols.push({h:L,g:function(f){ var v=f.answers[q.id]; return v==null?'':v; }});
+  if(q.kind==='n2') cols.push({h:L+' (précision)',g:function(f){return (f.answers[q.id+'_precision']||[]).join(' | ');}});
+ });
+ allQs.filter(function(q){return q.kind==='c';}).forEach(function(q){
+  q.opts.forEach(function(o){ cols.push({h:q.id.toUpperCase()+' ['+o+']',g:function(f){ var a=f.answers[q.id]; if(!a||!a.length) return ''; return a.indexOf(o)>-1?1:0; }}); });
+ });
+ var lines=[cols.map(function(c){return cell(c.h);}).join(';')];
+ rows.forEach(function(f){ lines.push(cols.map(function(c){return cell(c.g(f));}).join(';')); });
+ return '\ufeff'+lines.join('\r\n');
+}
+function dl(text,name,type){
+ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:type})); a.download=name;
+ document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+function stamp(){ return fmt(new Date().toISOString()).replace(/[-: ]/g,'').replace(/^(\d{8})(\d{4})$/,'$1_$2'); }
+$('#btnCsv').onclick=function(){ var r=selected(); if(!r.length){ toast('Aucune fiche à exporter avec ces filtres.'); return; } dl(buildCsv(r),'enquete_locatif_'+stamp()+'.csv','text/csv;charset=utf-8'); toast(r.length+' fiches exportées'); };
+$('#btnJson').onclick=function(){ var r=allFiches(); dl(JSON.stringify({type:'enquete-locatif-export',version:1,exportedAt:new Date().toISOString(),enqueteur:{code:'CENTRAL'},fiches:r},null,1),'enquete_locatif_fusion_'+stamp()+'.json','application/json'); };
+$('#btnClear').onclick=function(){ if(prompt('Cela supprime toutes les fiches importées ici (pas celles des téléphones). Tapez SUPPRIMER pour confirmer.')==='SUPPRIMER'){ store={fiches:{},log:[]}; save(); $('#importMsg').hidden=true; render(); } };
+
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(function(){});
+render();
+})();
+</script>
+</body>
+</html>
